@@ -41,6 +41,14 @@ test: ## Unit + property tests, offline (PROP_CASES=10000 by default); fails if 
 	cd agents && cargo test --locked --offline --lib --bins 2>&1 | tee -a ../out/test.log
 	python3 scripts/test-counts.py out/test.log
 
+.PHONY: skills
+skills: ## Skill Bank: validate every skill pack (sources, quotes, dates, conditions) and run its worked cases; skills/drafts are unpublished
+	cargo run -q --locked --offline -p hire-tree-skills --bin skillbank -- check skills/packs skills/drafts
+
+.PHONY: skills-web
+skills-web: ## Copy the published skill packs to web/skills/ for the free simulator (web/brief.html, open with make web)
+	python3 scripts/skills-web.py
+
 .PHONY: lint
 lint: ## rustfmt check + clippy -D warnings + every test the specs name exists + the README's swarm numbers match web/swarm.json
 	cargo fmt --all -- --check
@@ -57,6 +65,7 @@ lint: ## rustfmt check + clippy -D warnings + every test the specs name exists +
 	@if [ -d runs/storm ]; then python3 scripts/swarm-seeds.py --storm --check --readme; fi
 	@if [ -d runs/wash ]; then python3 scripts/swarm-seeds.py --wash --check --readme; fi
 	python3 scripts/economics.py --check
+	python3 scripts/skills-web.py --check
 	cd vendor/near-intents && sed -n 's/^| `\([^`]*\.wasm\)` | [^|]* | `\([0-9a-f]*\)` |$$/\2  \1/p' README.md | sha256sum -c --quiet
 
 # Plain cargo needs --cfg near (what cargo-near sets). Without it near-sdk's

@@ -1,0 +1,22 @@
+[package]
+name = "hire-tree-skills"
+description = "Skill Bank: domain skill packs authored by licensed professionals, a validator, a cited-brief engine that answers only from loaded rules, a citation check, revenue splits, and an MCP server."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "ht_skills"
+
+[[bin]]
+name = "skillbank"
+path = "src/bin/skillbank.rs"
+
+[dependencies]
+hire-tree-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

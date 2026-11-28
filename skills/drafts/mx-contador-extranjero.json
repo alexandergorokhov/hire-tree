@@ -1,0 +1,208 @@
+{
+  "id": "mx-contador-extranjero",
+  "version": "0.1.0",
+  "country": "MX",
+  "title": "Facturar al extranjero desde México",
+  "scope": "Unpublished draft. Para quien vive en México y cobra de clientes del extranjero por servicios: IVA 0% en servicios aprovechados en el extranjero, CFDI con RFC genérico, RESICO y pagos provisionales.",
+  "status": "draft",
+  "author": {
+    "name": null,
+    "profession": "contador público",
+    "licence": null,
+    "signed_on": null
+  },
+  "intake": [
+    {
+      "key": "regimen",
+      "ask": "¿En qué régimen estás?",
+      "options": [
+        "resico",
+        "actividad_empresarial",
+        "sin_registro"
+      ],
+      "labels": {
+        "resico": "RESICO",
+        "actividad_empresarial": "Actividades empresariales y profesionales",
+        "sin_registro": "Todavía no estoy dado de alta"
+      }
+    },
+    {
+      "key": "cliente",
+      "ask": "¿Tu cliente tiene establecimiento en México?",
+      "options": [
+        "sin_establecimiento",
+        "con_establecimiento"
+      ],
+      "labels": {
+        "sin_establecimiento": "No, es solo del extranjero",
+        "con_establecimiento": "Sí, o no sé"
+      }
+    },
+    {
+      "key": "ingresos",
+      "ask": "¿Tus ingresos del año?",
+      "options": [
+        "hasta_3_5m",
+        "mas_3_5m"
+      ],
+      "labels": {
+        "hasta_3_5m": "Hasta 3,5 millones de pesos",
+        "mas_3_5m": "Más de 3,5 millones de pesos"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "mx.iva.exportacion_0",
+      "statement": "Los servicios personales independientes aprovechados en su totalidad en el extranjero por residentes en el extranjero sin establecimiento en México se gravan con IVA a tasa 0%.",
+      "when": {
+        "cliente": [
+          "sin_establecimiento"
+        ]
+      },
+      "source": {
+        "url": "https://mley.mx/LIVA/articulo/29/",
+        "title": "Ley del IVA, artículo 29",
+        "date": "2019-12-09",
+        "quote": "que presten servicios personales independientes que sean aprovechados en su totalidad en el extranjero por residentes en el extranjero sin establecimiento en el país",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "mx.cfdi.rfc_generico",
+      "statement": "En el CFDI a un residente en el extranjero que no está inscrito en el RFC se usa el RFC genérico XEXX010101000.",
+      "when": {},
+      "source": {
+        "url": "https://wwwmat.sat.gob.mx/articulo/16302/regla-2.7.1.26",
+        "title": "SAT: Resolución Miscelánea Fiscal, regla 2.7.1.23",
+        "date": "2026-11-28",
+        "quote": "se señalará la clave genérica en el RFC: XEXX010101000",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "mx.resico.tope_tasas",
+      "statement": "El RESICO de personas físicas aplica si tus ingresos por actividades empresariales o profesionales no exceden 3,5 millones de pesos al año, con ISR de 1% a 2,5% sobre ingresos.",
+      "when": {
+        "ingresos": [
+          "hasta_3_5m"
+        ]
+      },
+      "source": {
+        "url": "https://idconline.mx/fiscal-contable/2026/01/14/resico-2026-requisitos-para-que-personas-fisicas-se-incorporen-o-cambien-de-regimen",
+        "title": "IDC Online: RESICO 2026",
+        "date": "2026-01-14",
+        "quote": "la tasa del Impuesto sobre la Renta (ISR) aplicable va del 1% al 2.5%",
+        "secondary": true
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-01-31",
+      "volatile": true
+    },
+    {
+      "id": "mx.resico.sin_anual",
+      "statement": "En RESICO, si optas por considerar tus pagos mensuales como definitivos, quedas relevado de presentar la declaración anual por esos ingresos.",
+      "when": {
+        "regimen": [
+          "resico"
+        ]
+      },
+      "source": {
+        "url": "https://wwwnp.sat.gob.mx/minisitio/DeclaracionAnual/Personas/documentos/PreguntasFrecuentes_AnualPF2025.pdf",
+        "title": "SAT: preguntas frecuentes, Declaración Anual personas físicas 2025",
+        "date": "2026-04-01",
+        "quote": "Quedas relevado de presentar la declaración anual cuando optas por considerar los pagos mensuales",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-03-31",
+      "volatile": false
+    },
+    {
+      "id": "mx.isr.provisional_17",
+      "statement": "En actividades empresariales y profesionales haces pagos provisionales mensuales de ISR a más tardar el día 17 de cada mes.",
+      "when": {
+        "regimen": [
+          "actividad_empresarial"
+        ]
+      },
+      "source": {
+        "url": "https://vlex.com.mx/vid/pagos-provisionales-personas-fisicas-1034926857",
+        "title": "vLex: pagos provisionales de personas físicas",
+        "date": "2026-11-28",
+        "quote": "a más tardar el día 17 de cada uno de los meses del ejercicio",
+        "secondary": true
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "resico_extranjero",
+      "kind": "consult",
+      "when": {},
+      "reason": "Si los ingresos de clientes del extranjero pueden tributar en RESICO no está confirmado en este borrador. Confírmalo con un contador antes de elegir régimen."
+    },
+    {
+      "id": "regimen",
+      "kind": "signed",
+      "when": {
+        "regimen": [
+          "sin_registro"
+        ]
+      },
+      "reason": "Darte de alta y elegir régimen con un contador público."
+    }
+  ],
+  "cases": [
+    {
+      "id": "resico_extranjero",
+      "profile": {
+        "regimen": "resico",
+        "cliente": "sin_establecimiento",
+        "ingresos": "hasta_3_5m"
+      },
+      "question": "Facturo a EE.UU. en RESICO.",
+      "expect": [
+        "mx.iva.exportacion_0",
+        "mx.cfdi.rfc_generico",
+        "mx.resico.tope_tasas",
+        "mx.resico.sin_anual"
+      ],
+      "reject": [
+        "mx.isr.provisional_17"
+      ]
+    },
+    {
+      "id": "con_establecimiento",
+      "profile": {
+        "regimen": "actividad_empresarial",
+        "cliente": "con_establecimiento",
+        "ingresos": "mas_3_5m"
+      },
+      "question": "Mi cliente tiene oficina en CDMX.",
+      "expect": [
+        "mx.cfdi.rfc_generico",
+        "mx.isr.provisional_17"
+      ],
+      "reject": [
+        "mx.iva.exportacion_0",
+        "mx.resico.tope_tasas",
+        "mx.resico.sin_anual"
+      ]
+    }
+  ],
+  "offer": {
+    "calendar": null,
+    "consult_usd_cents": null
+  },
+  "refers_to": []
+}

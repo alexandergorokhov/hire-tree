@@ -1,0 +1,524 @@
+{
+  "id": "ar-contador-exterior",
+  "version": "0.1.0",
+  "country": "AR",
+  "title": "Cobrar del exterior: monotributo, factura E y dólares",
+  "scope": "Para quienes viven en Argentina y cobran de clientes del exterior por servicios (software, diseño, consultoría), por Wise, Payoneer, Deel o transferencia: qué régimen corresponde, cómo se factura, qué pasa con los dólares, Bienes Personales y el régimen de Inocencia Fiscal.",
+  "status": "draft",
+  "author": {
+    "name": null,
+    "profession": "contador público",
+    "licence": null,
+    "signed_on": null
+  },
+  "intake": [
+    {
+      "key": "regimen",
+      "ask": "¿Cómo estás inscripto hoy?",
+      "options": [
+        "monotributo",
+        "responsable_inscripto",
+        "sin_inscribir"
+      ],
+      "labels": {
+        "monotributo": "Monotributo",
+        "responsable_inscripto": "Responsable inscripto (régimen general)",
+        "sin_inscribir": "Todavía no estoy inscripto"
+      }
+    },
+    {
+      "key": "relacion",
+      "ask": "¿Cómo trabajás para el cliente del exterior?",
+      "options": [
+        "independiente",
+        "empleado"
+      ],
+      "labels": {
+        "independiente": "Como independiente (factura o contrato de servicios)",
+        "empleado": "Como empleado en relación de dependencia"
+      }
+    },
+    {
+      "key": "ingresos",
+      "ask": "¿Cuánto facturaste en los últimos 12 meses?",
+      "options": [
+        "bajo_tope",
+        "sobre_tope"
+      ],
+      "labels": {
+        "bajo_tope": "Menos de $126,6 millones (tope de la categoría K)",
+        "sobre_tope": "Más de $126,6 millones"
+      }
+    },
+    {
+      "key": "cobro",
+      "ask": "¿Dónde te llegan los dólares?",
+      "options": [
+        "cuenta_usd_ar",
+        "plataforma_exterior"
+      ],
+      "labels": {
+        "cuenta_usd_ar": "A una cuenta en dólares en un banco argentino",
+        "plataforma_exterior": "Quedan en Wise, Payoneer, Deel u otra cuenta del exterior"
+      }
+    },
+    {
+      "key": "ahorros_no_declarados",
+      "ask": "¿Tenés ahorros en dólares sin declarar?",
+      "options": [
+        "si",
+        "no"
+      ],
+      "labels": {
+        "si": "Sí",
+        "no": "No"
+      }
+    },
+    {
+      "key": "patrimonio",
+      "ask": "¿Tu patrimonio total supera unos $385 millones?",
+      "options": [
+        "si",
+        "no",
+        "no_se"
+      ],
+      "labels": {
+        "si": "Sí",
+        "no": "No",
+        "no_se": "No sé"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "ar.monotributo.exportacion",
+      "statement": "Si trabajás como independiente, podés exportar servicios estando en el monotributo: es exportación de servicios cuando el trabajo se hace en el país, sin relación de dependencia, y se aprovecha en el exterior.",
+      "when": {
+        "regimen": [
+          "monotributo",
+          "sin_inscribir"
+        ],
+        "relacion": [
+          "independiente"
+        ]
+      },
+      "source": {
+        "url": "https://arca.gob.ar/monotributo/exportacion-servicios/",
+        "title": "ARCA: Monotributo, exportación de servicios",
+        "date": "2026-11-28",
+        "quote": "las prestaciones realizadas en el país, sin que medie relación de dependencia",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.monotributo.categorias_2026",
+      "statement": "Desde el 1/08/2026 los topes anuales de facturación del monotributo van de $12.009.410,45 (categoría A) a $126.610.838,75 (categoría K). Se actualizan cada seis meses: el próximo cambio es en febrero de 2027.",
+      "when": {
+        "regimen": [
+          "monotributo",
+          "sin_inscribir"
+        ]
+      },
+      "source": {
+        "url": "https://www.arca.gob.ar/monotributo/categorias.asp",
+        "title": "ARCA: Monotributo, categorías",
+        "date": "2026-08-01",
+        "quote": "Valores de aplicación desde el 1/08/2026",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-01-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.monotributo.tope_incluye_exterior",
+      "statement": "Lo que facturás al exterior cuenta para el tope de tu categoría: no podés superar el límite de facturación de la categoría máxima de tu actividad.",
+      "when": {
+        "regimen": [
+          "monotributo",
+          "sin_inscribir"
+        ],
+        "relacion": [
+          "independiente"
+        ]
+      },
+      "source": {
+        "url": "https://arca.gob.ar/monotributo/exportacion-servicios/",
+        "title": "ARCA: Monotributo, exportación de servicios",
+        "date": "2026-11-28",
+        "quote": "sin superar los límites de facturación de la categoría máxima correspondiente a su actividad",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.regimen_general.sobre_tope",
+      "statement": "Con ingresos anuales por encima del tope de la categoría K ($126.610.838,75 desde agosto de 2026) no podés seguir en el monotributo y corresponde el régimen general (IVA, Ganancias y autónomos).",
+      "when": {
+        "ingresos": [
+          "sobre_tope"
+        ]
+      },
+      "source": {
+        "url": "https://www.arca.gob.ar/monotributo/categorias.asp",
+        "title": "ARCA: Monotributo, categorías",
+        "date": "2026-08-01",
+        "quote": "K | $126.610.838,75 | Hasta 200 m²",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-01-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.facturacion.factura_e",
+      "statement": "Al cliente del exterior le facturás con factura tipo E desde un punto de venta de exportación en Comprobantes en línea. Si la emitís en pesos, se convierte al tipo de cambio comprador del Banco Nación del día anterior.",
+      "when": {
+        "relacion": [
+          "independiente"
+        ]
+      },
+      "source": {
+        "url": "https://arca.gob.ar/monotributo/exportacion-servicios/",
+        "title": "ARCA: Monotributo, exportación de servicios",
+        "date": "2026-11-28",
+        "quote": "el tipo de cambio comprador del Banco Nación al día anterior al de la emisión",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.cambios.sin_liquidacion",
+      "statement": "Como persona humana no estás obligado a pasar a pesos (liquidar) los dólares que cobrás por exportar servicios, sin límite de monto: el BCRA eliminó el viejo tope anual de USD 36.000.",
+      "when": {
+        "relacion": [
+          "independiente"
+        ]
+      },
+      "source": {
+        "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/331822/20250923",
+        "title": "BCRA Comunicación A 8330 (Boletín Oficial)",
+        "date": "2025-09-23",
+        "quote": "Dejar sin efecto el límite anual de USD 36.000",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.cambios.todos_los_servicios",
+      "statement": "Desde abril de 2026 esa excepción a liquidar alcanza a todos los conceptos de servicios que exporta una persona humana, no solo a algunos.",
+      "when": {
+        "relacion": [
+          "independiente"
+        ]
+      },
+      "source": {
+        "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/340665/20260413",
+        "title": "BCRA Comunicación A 8417 (Boletín Oficial)",
+        "date": "2026-04-13",
+        "quote": "cobros de exportaciones de servicios que realicen personas humanas",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.cambios.sin_comision_bancaria",
+      "statement": "Si los dólares entran a tu cuenta en dólares en un banco argentino, el banco no puede cobrarte comisión por esa transferencia recibida.",
+      "when": {
+        "cobro": [
+          "cuenta_usd_ar"
+        ]
+      },
+      "source": {
+        "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/331822/20250923",
+        "title": "BCRA Comunicación A 8330 (Boletín Oficial)",
+        "date": "2025-09-23",
+        "quote": "no podrán cobrar comisiones en aquellas operaciones concretadas por personas humanas",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.iva.exportacion",
+      "statement": "En el régimen general, las exportaciones están exentas de IVA, y los servicios hechos en el país que se aprovechan en el exterior tienen el tratamiento del artículo 43 de la ley (recupero del IVA de tus compras).",
+      "when": {
+        "regimen": [
+          "responsable_inscripto"
+        ]
+      },
+      "source": {
+        "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/40000-44999/42701/texact.htm",
+        "title": "Ley de IVA, texto ordenado 1997 (InfoLEG)",
+        "date": "2026-11-28",
+        "quote": "tendrán el tratamiento previsto en el artículo 43",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.bp.minimo_2025",
+      "statement": "Por el período 2025, Bienes Personales alcanza el patrimonio que supera $384.728.044,57, con alícuotas de 0,5% a 1% (de 0% a 0,5% para contribuyentes cumplidores). La declaración del período 2026 tendrá montos nuevos.",
+      "when": {
+        "patrimonio": [
+          "si",
+          "no_se"
+        ]
+      },
+      "source": {
+        "url": "https://arca.gob.ar/gananciasYBienes/bienes-personales/conceptos-basicos/alicuotas.asp",
+        "title": "ARCA: Bienes Personales, alícuotas",
+        "date": "2026-11-28",
+        "quote": "que exceda de $384.728.044,57",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-03-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.bp.casa_habitacion_2025",
+      "statement": "Por el período 2025, tu casa-habitación está exenta de Bienes Personales hasta $1.346.548.155,99.",
+      "when": {
+        "patrimonio": [
+          "si",
+          "no_se"
+        ]
+      },
+      "source": {
+        "url": "https://www.iprofesional.com/impuestos/446068-bienes-personales-2025-arca-confirmo-los-montos-minimos-y-las-escalas",
+        "title": "iProfesional: Bienes Personales 2025",
+        "date": "2026-01-15",
+        "quote": "Mínimo no imponible para casa-habitación: $ 1.346.548.155,99",
+        "secondary": true
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-03-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.inocencia.ley_27799",
+      "statement": "La Ley 27.799 (Inocencia Fiscal) creó una declaración simplificada de Ganancias: quien adhiere tiene presunción de exactitud y ARCA no analiza su incremento patrimonial. Exige estar inscripto en Ganancias, así que un monotributista tendría que pasar al régimen general.",
+      "when": {
+        "ahorros_no_declarados": [
+          "si"
+        ]
+      },
+      "source": {
+        "url": "https://www.colegio-escribanos.org.ar/noticias/2026_02_18_Ley-27799-Informe-actualizado.pdf",
+        "title": "Colegio de Escribanos CABA: Ley 27.799, informe actualizado",
+        "date": "2026-02-18",
+        "quote": "no analizará el incremento patrimonial, incluyendo depósitos bancarios",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-02-28",
+      "volatile": false
+    },
+    {
+      "id": "ar.inocencia.ley_27826",
+      "statement": "La Ley 27.826 (Inocencia Fiscal II), reglamentada el 9/10/2026, quitó los topes de montos del régimen simplificado. Los fondos tienen que pasar por canales regulados por el BCRA o la CNV, o ser efectivo formalizado en una escritura.",
+      "when": {
+        "ahorros_no_declarados": [
+          "si"
+        ]
+      },
+      "source": {
+        "url": "https://www.iproup.com/economia-digital/72205-el-gobierno-reglamento-la-ley-de-inocencia-fiscal-ii.amp",
+        "title": "iProUP: el Gobierno reglamentó la Ley de Inocencia Fiscal II",
+        "date": "2026-10-09",
+        "quote": "El Poder Ejecutivo publicó este viernes 9 de octubre de 2026 en el Boletín Oficial la reglamentación de la Ley 27.826",
+        "secondary": true
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-01-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.dolares.deposito_40_smvm",
+      "statement": "Si depositás dólares en efectivo por 40 salarios mínimos o más (unos $14,7 millones en el segundo semestre de 2026), el banco te identifica y analiza el riesgo de la operación. Por debajo, no tiene que pedirte papeles.",
+      "when": {
+        "ahorros_no_declarados": [
+          "si"
+        ]
+      },
+      "source": {
+        "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/326520/20250605",
+        "title": "UIF Resolución 78/2025 (Boletín Oficial)",
+        "date": "2025-06-05",
+        "quote": "por importes iguales o superiores a CUARENTA (40) Salarios Mínimos, Vitales y Móviles",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2026-12-31",
+      "volatile": true
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "decision_regimen",
+      "kind": "signed",
+      "when": {},
+      "reason": "Decidir qué régimen te conviene a vos es asesoramiento impositivo, que la Ley 20.488 reserva a un contador matriculado. Este brief te prepara para esa decisión, no la reemplaza."
+    },
+    {
+      "id": "pase_regimen_general",
+      "kind": "signed",
+      "when": {
+        "ingresos": [
+          "sobre_tope"
+        ]
+      },
+      "reason": "Salir del monotributo e inscribirte en IVA, Ganancias y autónomos, y pedir el recupero de IVA por exportaciones, conviene hacerlo con un contador."
+    },
+    {
+      "id": "inocencia_adhesion",
+      "kind": "signed",
+      "when": {
+        "ahorros_no_declarados": [
+          "si"
+        ]
+      },
+      "reason": "Adherir al régimen simplificado y mover ahorros no declarados tiene consecuencias por años. Hacelo con un contador matriculado, y con un escribano si vas a comprar un inmueble."
+    },
+    {
+      "id": "empleado_exterior",
+      "kind": "consult",
+      "when": {
+        "relacion": [
+          "empleado"
+        ]
+      },
+      "reason": "Si sos empleado de una empresa del exterior, no es exportación de servicios y este brief no cubre tu caso. Consultá con un contador."
+    },
+    {
+      "id": "bienes_personales",
+      "kind": "consult",
+      "when": {
+        "patrimonio": [
+          "si",
+          "no_se"
+        ]
+      },
+      "reason": "Valuar tus bienes y dólares para Bienes Personales y elegir si te conviene algún régimen especial."
+    }
+  ],
+  "cases": [
+    {
+      "id": "mono_wise",
+      "profile": {
+        "regimen": "monotributo",
+        "relacion": "independiente",
+        "ingresos": "bajo_tope",
+        "cobro": "plataforma_exterior",
+        "ahorros_no_declarados": "no",
+        "patrimonio": "no"
+      },
+      "question": "Cobro por Wise siendo monotributista, ¿qué tengo que hacer?",
+      "expect": [
+        "ar.monotributo.exportacion",
+        "ar.monotributo.categorias_2026",
+        "ar.monotributo.tope_incluye_exterior",
+        "ar.facturacion.factura_e",
+        "ar.cambios.sin_liquidacion"
+      ],
+      "reject": [
+        "ar.regimen_general.sobre_tope",
+        "ar.iva.exportacion",
+        "ar.cambios.sin_comision_bancaria",
+        "ar.inocencia.ley_27799"
+      ]
+    },
+    {
+      "id": "mono_sobre_tope",
+      "profile": {
+        "regimen": "monotributo",
+        "relacion": "independiente",
+        "ingresos": "sobre_tope",
+        "cobro": "cuenta_usd_ar"
+      },
+      "question": "Facturé más que la K, ¿qué pasa?",
+      "expect": [
+        "ar.regimen_general.sobre_tope",
+        "ar.cambios.sin_comision_bancaria"
+      ],
+      "reject": []
+    },
+    {
+      "id": "ri_exporta",
+      "profile": {
+        "regimen": "responsable_inscripto",
+        "relacion": "independiente",
+        "ingresos": "sobre_tope",
+        "cobro": "cuenta_usd_ar",
+        "ahorros_no_declarados": "no",
+        "patrimonio": "si"
+      },
+      "question": "Soy responsable inscripto y facturo afuera, ¿pago IVA?",
+      "expect": [
+        "ar.iva.exportacion",
+        "ar.facturacion.factura_e",
+        "ar.bp.minimo_2025",
+        "ar.bp.casa_habitacion_2025"
+      ],
+      "reject": [
+        "ar.monotributo.exportacion",
+        "ar.monotributo.categorias_2026"
+      ]
+    },
+    {
+      "id": "colchon",
+      "profile": {
+        "regimen": "monotributo",
+        "relacion": "independiente",
+        "ingresos": "bajo_tope",
+        "cobro": "cuenta_usd_ar",
+        "ahorros_no_declarados": "si",
+        "patrimonio": "no_se"
+      },
+      "question": "Tengo dólares en casa sin declarar, ¿los puedo depositar?",
+      "expect": [
+        "ar.inocencia.ley_27799",
+        "ar.inocencia.ley_27826",
+        "ar.dolares.deposito_40_smvm",
+        "ar.bp.minimo_2025"
+      ],
+      "reject": []
+    },
+    {
+      "id": "empleado",
+      "profile": {
+        "regimen": "sin_inscribir",
+        "relacion": "empleado"
+      },
+      "question": "Trabajo en relación de dependencia para una empresa de EE.UU.",
+      "expect": [],
+      "reject": [
+        "ar.monotributo.exportacion",
+        "ar.facturacion.factura_e",
+        "ar.cambios.sin_liquidacion"
+      ]
+    }
+  ],
+  "offer": {
+    "calendar": null,
+    "consult_usd_cents": null
+  },
+  "refers_to": [
+    "ar-escribano-compra"
+  ]
+}

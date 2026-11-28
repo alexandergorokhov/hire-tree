@@ -14,6 +14,7 @@ NAMES = {  # test binary -> README label
     "hire_tree_factory": "factory", "hire_tree_job": "job",
     "hire_tree_pool": "pool", "mock_outlayer": "mock checker",
     "mock_usdc": "mock-usdc", "hire_tree_agents": "agents", "hiretree": "agents",
+    "ht_skills": "skill bank", "skills": "skill bank", "packs": "skill bank", "skillbank": "skill bank",
 }
 log = open(sys.argv[1]).read()
 counts, cur = {}, None
@@ -40,6 +41,7 @@ want = {
     r"mock checker \((\d+)\)": counts.get("mock checker", 0),
     r"mock-usdc \((\d+)\)": counts.get("mock-usdc", 0),
     r"agents \((\d+)\)": counts.get("agents", 0),
+    r"skill bank \((\d+)\)": counts.get("skill bank", 0),
 }
 readme = open("README.md").read()
 bad = []

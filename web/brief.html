@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<title>Tu brief fiscal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="brand/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Mona+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Same ledger look as market.html. The brief is built in the browser from the
+   same skill pack JSON the Rust engine reads (skills/packs, copied by make skills-web). */
+:root {
+  --bg: #ecece6; --card: #f9f9f6; --ink: #0e0e0c; --muted: #5c5c55; --line: #cacac2; --soft: #e1e1da;
+  --mark: #ffcc29; --mark-ink: #0e0e0c; --warn: #c42b1c; --ok: #1a7040;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0d0c; --card: #171716; --ink: #ecece6; --muted: #9a9a92; --line: #34342f; --soft: #22221f;
+    --mark: #ffcc29; --mark-ink: #0d0d0c; --warn: #ff6b5c; --ok: #4cc27e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0d0c; --card: #171716; --ink: #ecece6; --muted: #9a9a92; --line: #34342f; --soft: #22221f;
+  --mark: #ffcc29; --mark-ink: #0d0d0c; --warn: #ff6b5c; --ok: #4cc27e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font: 800 clamp(28px, 6vw, 44px)/1.05 var(--display); font-stretch: 112%; margin: 0 0 8px; }
+h2 { font: 700 20px/1.2 var(--display); margin: 32px 0 12px; }
+p.lede { color: var(--muted); margin: 0 0 24px; }
+select, button { font: inherit; color: inherit; }
+.card { background: var(--card); border: 1px solid var(--line); padding: 16px; margin: 0 0 12px; }
+.q { display: grid; gap: 6px; margin: 0 0 14px; }
+.q label { font-weight: 600; }
+.q select { width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 0; }
+.notice { border-left: 4px solid var(--mark); padding: 10px 14px; background: var(--soft); font-size: 14px; }
+.point .stmt { margin: 0 0 8px; }
+.point blockquote { margin: 0 0 8px; padding: 0 0 0 12px; border-left: 2px solid var(--line); color: var(--muted); font-style: italic; }
+.meta { font: 12px/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.meta a { color: inherit; }
+.tag { display: inline-block; font: 600 11px var(--mono); padding: 1px 6px; border: 1px solid currentColor; margin-right: 6px; }
+.tag.signed { color: var(--warn); }
+.tag.vol { color: var(--muted); }
+.ask { color: var(--muted); }
+.cta { display: inline-block; background: var(--ink); color: var(--bg); padding: 12px 18px; text-decoration: none; font-weight: 700; border: 0; }
+#skill { margin-bottom: 20px; }
+</style>
+<main>
+  <h1>Tu brief fiscal, con la fuente de cada punto</h1>
+  <p class="lede">Para quienes cobran del exterior. Respondé unas preguntas y ves qué reglas te aplican, cada una con el texto oficial que la respalda. No se envía nada: todo se calcula en tu navegador.</p>
+  <div class="q" id="skill"><label for="pack">Tema</label><select id="pack"></select></div>
+  <form id="intake"></form>
+  <div id="out"></div>
+</main>
+<script>
+// Mirrors skills/src/engine.rs: a rule applies when every condition's key is
+// answered with one of its values; an unanswered key asks the question; a
+// rule past review_by is withheld. Keep the two in step.
+const today = new Date().toISOString().slice(0, 10);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let packs = [], pack = null, profile = {};
+
+function fit(when, p) {
+  const unknown = [];
+  for (const [k, vals] of Object.entries(when || {})) {
+    if (!(k in p)) unknown.push(k);
+    else if (!vals.includes(p[k])) return { yes: false, unknown: [] };
+  }
+  return { yes: unknown.length === 0, unknown };
+}
+
+function brief(pk, p) {
+  const missing = new Set(), points = [], withheld = [], handoffs = [];
+  for (const r of pk.rules) {
+    const f = fit(r.when, p);
+    if (f.yes) (r.review_by < today ? withheld : points).push(r);
+    else f.unknown.forEach((k) => missing.add(k));
+  }
+  for (const h of pk.handoffs || []) {
+    const f = fit(h.when, p);
+    if (f.yes) handoffs.push(h); else f.unknown.forEach((k) => missing.add(k));
+  }
+  handoffs.sort((a, b) => (a.kind === "signed" ? 0 : 1) - (b.kind === "signed" ? 0 : 1));
+  return { points, withheld, handoffs, ask: pk.intake.filter((q) => missing.has(q.key)) };
+}
+
+function renderIntake() {
+  $("#intake").innerHTML = pack.intake.map((q) => `
+    <div class="q"><label for="q-${esc(q.key)}">${esc(q.ask)}</label>
+    <select id="q-${esc(q.key)}" data-key="${esc(q.key)}"><option value="">Elegí una opción</option>
+    ${q.options.map((o) => `<option value="${esc(o)}"${profile[q.key] === o ? " selected" : ""}>${esc((q.labels || {})[o] || o)}</option>`).join("")}
+    </select></div>`).join("");
+}
+
+function render() {
+  const b = brief(pack, profile);
+  const signed = pack.status === "signed";
+  const notice = signed
+    ? "Información general de reglas revisadas por un profesional matriculado, cada una con su fuente oficial. No es una presentación ni una firma: lo marcado como trabajo profesional lo tiene que hacer un profesional."
+    : "Borrador: armado con fuentes públicas y todavía no revisado por un profesional matriculado. Es información general con fines educativos, no asesoramiento para tu caso. Verificá cada punto en su fuente y consultá a un profesional antes de actuar.";
+  $("#out").innerHTML = `
+    <p class="notice">${notice}</p>
+    <h2>Qué te aplica (${b.points.length})</h2>
+    ${b.points.map((r) => `<div class="card point">
+      <p class="stmt">${r.volatile ? '<span class="tag vol">monto que cambia</span>' : ""}${esc(r.statement)}</p>
+      <blockquote>“${esc(r.source.quote)}”</blockquote>
+      <div class="meta"><a href="${esc(r.source.url)}" rel="noopener" target="_blank">${esc(r.source.title)}</a> · fuente ${esc(r.source.date)}${r.source.secondary ? " · fuente secundaria" : ""} · verificado ${esc(r.as_of)}</div>
+    </div>`).join("") || '<p class="ask">Respondé las preguntas de arriba para ver qué te aplica.</p>'}
+    ${b.ask.length ? `<p class="ask">Para completar tu brief: ${b.ask.map((q) => esc(q.ask)).join(" · ")}</p>` : ""}
+    ${b.withheld.length ? `<p class="ask">${b.withheld.length} regla(s) están por revisarse y no se muestran hasta que alguien las verifique de nuevo.</p>` : ""}
+    ${b.handoffs.length ? `<h2>Lo que conviene hacer con un profesional</h2>${b.handoffs.map((h) => `<div class="card">
+      ${h.kind === "signed" ? '<span class="tag signed">requiere firma profesional</span>' : ""}${esc(h.reason)}</div>`).join("")}` : ""}
+    ${pack.offer && pack.offer.calendar ? `<p><a class="cta" href="${esc(pack.offer.calendar)}" rel="noopener" target="_blank">Reservar una consulta</a></p>` : ""}`;
+}
+
+async function load() {
+  const index = await (await fetch("skills/index.json")).json();
+  packs = await Promise.all(index.map(async (f) => (await fetch("skills/" + f)).json()));
+  $("#pack").innerHTML = packs.map((p, i) => `<option value="${i}">${esc(p.title)}</option>`).join("");
+  pick(0);
+}
+function pick(i) { pack = packs[i]; profile = {}; renderIntake(); render(); }
+$("#pack").addEventListener("change", (e) => pick(+e.target.value));
+$("#intake").addEventListener("change", (e) => {
+  const k = e.target.dataset.key;
+  if (!k) return;
+  if (e.target.value) profile[k] = e.target.value; else delete profile[k];
+  render();
+});
+load().catch(() => { $("#out").innerHTML = '<p class="notice">No se encontraron las skills. Corré <code>make skills-web</code> y abrí la página desde <code>make web</code>.</p>'; });
+</script>

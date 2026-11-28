@@ -1,0 +1,311 @@
+{
+  "id": "ar-escribano-compra",
+  "version": "0.1.0",
+  "country": "AR",
+  "title": "Comprar tu primera propiedad con dólares ganados afuera",
+  "scope": "Para quien va a comprar un inmueble en Argentina con dólares que cobró del exterior o que tenía ahorrados: qué va a pedir el escribano sobre el origen de los fondos, qué impuestos ya no existen, el impuesto de sellos en CABA y Provincia de Buenos Aires, y qué llevar armado a la escritura.",
+  "status": "draft",
+  "author": {
+    "name": null,
+    "profession": "escribano",
+    "licence": null,
+    "signed_on": null
+  },
+  "intake": [
+    {
+      "key": "jurisdiccion",
+      "ask": "¿Dónde está el inmueble?",
+      "options": [
+        "caba",
+        "pba",
+        "otra"
+      ],
+      "labels": {
+        "caba": "Ciudad de Buenos Aires",
+        "pba": "Provincia de Buenos Aires",
+        "otra": "Otra provincia"
+      }
+    },
+    {
+      "key": "monto",
+      "ask": "¿Cuánto cuesta, aproximadamente?",
+      "options": [
+        "hasta_700_smvm",
+        "mas_700_smvm"
+      ],
+      "labels": {
+        "hasta_700_smvm": "Menos de unos USD 170.000 (700 salarios mínimos)",
+        "mas_700_smvm": "Más de unos USD 170.000"
+      }
+    },
+    {
+      "key": "pago",
+      "ask": "¿Cómo vas a pagar?",
+      "options": [
+        "transferencia",
+        "efectivo"
+      ],
+      "labels": {
+        "transferencia": "Transferencia bancaria",
+        "efectivo": "Efectivo en la escritura"
+      }
+    },
+    {
+      "key": "vivienda_unica",
+      "ask": "¿Va a ser tu única vivienda, de uso permanente?",
+      "options": [
+        "si",
+        "no"
+      ],
+      "labels": {
+        "si": "Sí",
+        "no": "No"
+      }
+    },
+    {
+      "key": "fondos",
+      "ask": "¿Los dólares están declarados?",
+      "options": [
+        "declarados",
+        "no_declarados"
+      ],
+      "labels": {
+        "declarados": "Sí, todos declarados",
+        "no_declarados": "Una parte o todos sin declarar"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "ar.escribano.origen_fondos",
+      "statement": "Si el inmueble cuesta más de 700 salarios mínimos (unos USD 170.000 en 2026), el escribano tiene que identificarte, armar tu perfil y pedirte documentación que respalde el origen de los fondos.",
+      "when": {
+        "monto": [
+          "mas_700_smvm"
+        ]
+      },
+      "source": {
+        "url": "https://www.colegio-escribanos.org.ar/noticias/2026_04_01_Resumen-Normativa-UIF-Escribanos-2026.pdf",
+        "title": "Colegio de Escribanos CABA: normativa UIF para escribanos 2026",
+        "date": "2026-04-01",
+        "quote": "documentación que respalde el origen de los fondos",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-03-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.escribano.reporte_efectivo",
+      "statement": "Si pagás en efectivo y la operación supera 750 salarios mínimos ($275.850.000 en el segundo semestre de 2026), el escribano la informa a la UIF en su reporte mensual. Las operaciones pagadas por transferencia no entran en ese reporte.",
+      "when": {
+        "pago": [
+          "efectivo"
+        ]
+      },
+      "source": {
+        "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/326520/20250605",
+        "title": "UIF Resolución 78/2025 (Boletín Oficial)",
+        "date": "2025-06-05",
+        "quote": "superiores a SETECIENTOS CINCUENTA (750) Salarios Mínimos, Vitales y Móviles",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2026-12-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.escribano.iti_derogado",
+      "statement": "El impuesto nacional a la transferencia de inmuebles (1,5%) fue derogado por la Ley 27.743: ya no se retiene en la venta.",
+      "when": {},
+      "source": {
+        "url": "https://servicioscf.afip.gob.ar/publico/sitio/contenido/novedad/ver.aspx?id=3808",
+        "title": "ARCA: derogación del impuesto a la transferencia de inmuebles",
+        "date": "2024-07-10",
+        "quote": "El impuesto a la transferencia de inmuebles fue derogado por la Ley N° 27743",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.escribano.coti_derogado",
+      "statement": "Ya no hace falta el COTI para vender un inmueble: la RG 2371 fue derogada desde el 23/05/2025.",
+      "when": {},
+      "source": {
+        "url": "https://www.argentina.gob.ar/normativa/nacional/norma-413101/texto",
+        "title": "RG ARCA 5697/2025",
+        "date": "2025-05-23",
+        "quote": "Abrogar las Resoluciones Generales Nros. 2.371, 2.415, 2.439, 2.506 y 3.101",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-05-31",
+      "volatile": false
+    },
+    {
+      "id": "ar.sellos.caba_2026",
+      "statement": "En CABA, en 2026 el impuesto de sellos por la compraventa es 2,7% hasta $226.100.000 de valuación fiscal o VIR y 3,5% por encima. La vivienda única, familiar y permanente está exenta hasta $226.100.000 y paga 3,5% sobre el excedente, con declaración jurada y certificado F3.",
+      "when": {
+        "jurisdiccion": [
+          "caba"
+        ]
+      },
+      "source": {
+        "url": "https://www.colegio-escribanos.org.ar/noticias/2026_07_13_Cuadro-Magnitudes-Dcho-Tributario.pdf",
+        "title": "Colegio de Escribanos CABA: cuadro de magnitudes de derecho tributario",
+        "date": "2026-07-13",
+        "quote": "Monto valuación fiscal o VIR, hasta $ 226.100.000",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2026-12-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.sellos.pba_2026",
+      "statement": "En Provincia de Buenos Aires, en 2026 el impuesto de sellos es 2% sobre el mayor entre precio y valuación fiscal. La vivienda única está exenta si su valuación fiscal sin índice corrector es de $1.154.400 o menos.",
+      "when": {
+        "jurisdiccion": [
+          "pba"
+        ]
+      },
+      "source": {
+        "url": "https://www.colegio-escribanos.org.ar/noticias/2026_07_13_Cuadro-Magnitudes-Dcho-Tributario.pdf",
+        "title": "Colegio de Escribanos CABA: cuadro de magnitudes de derecho tributario",
+        "date": "2026-07-13",
+        "quote": "Valuación fiscal sin índice corrector, igual o inferior a $1.154.400",
+        "secondary": false
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2026-12-31",
+      "volatile": true
+    },
+    {
+      "id": "ar.inocencia.ley_27826",
+      "statement": "Con la Ley 27.826 (Inocencia Fiscal II), reglamentada el 9/10/2026, los fondos tienen que pasar por canales regulados por el BCRA o la CNV, o ser efectivo formalizado en una escritura. Eso no reemplaza los controles del escribano sobre el origen de los fondos.",
+      "when": {
+        "fondos": [
+          "no_declarados"
+        ]
+      },
+      "source": {
+        "url": "https://www.iproup.com/economia-digital/72205-el-gobierno-reglamento-la-ley-de-inocencia-fiscal-ii.amp",
+        "title": "iProUP: el Gobierno reglamentó la Ley de Inocencia Fiscal II",
+        "date": "2026-10-09",
+        "quote": "El Poder Ejecutivo publicó este viernes 9 de octubre de 2026 en el Boletín Oficial la reglamentación de la Ley 27.826",
+        "secondary": true
+      },
+      "as_of": "2026-11-28",
+      "review_by": "2027-01-31",
+      "volatile": false
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "escritura",
+      "kind": "signed",
+      "when": {},
+      "reason": "La escritura de compraventa la otorga un escribano. Este brief te ayuda a llegar con todo armado."
+    },
+    {
+      "id": "dossier_fondos",
+      "kind": "consult",
+      "when": {
+        "monto": [
+          "mas_700_smvm"
+        ]
+      },
+      "reason": "Armá con tu escribano y tu contador el legajo del origen de los fondos: facturas E, extractos de Wise o Payoneer, transferencias y declaraciones juradas."
+    },
+    {
+      "id": "fondos_no_declarados",
+      "kind": "signed",
+      "when": {
+        "fondos": [
+          "no_declarados"
+        ]
+      },
+      "reason": "Antes de usar dólares sin declarar, regularizalos con un contador matriculado. El escribano no puede pasar por alto el origen de los fondos."
+    },
+    {
+      "id": "otra_provincia",
+      "kind": "consult",
+      "when": {
+        "jurisdiccion": [
+          "otra"
+        ]
+      },
+      "reason": "Este brief todavía no cubre el impuesto de sellos de tu provincia: consultá con un escribano local."
+    }
+  ],
+  "cases": [
+    {
+      "id": "caba_transferencia",
+      "profile": {
+        "jurisdiccion": "caba",
+        "monto": "hasta_700_smvm",
+        "pago": "transferencia",
+        "vivienda_unica": "si",
+        "fondos": "declarados"
+      },
+      "question": "Compro un 2 ambientes en CABA con transferencia.",
+      "expect": [
+        "ar.sellos.caba_2026",
+        "ar.escribano.iti_derogado",
+        "ar.escribano.coti_derogado"
+      ],
+      "reject": [
+        "ar.escribano.reporte_efectivo",
+        "ar.sellos.pba_2026",
+        "ar.escribano.origen_fondos",
+        "ar.inocencia.ley_27826"
+      ]
+    },
+    {
+      "id": "pba_efectivo_grande",
+      "profile": {
+        "jurisdiccion": "pba",
+        "monto": "mas_700_smvm",
+        "pago": "efectivo",
+        "vivienda_unica": "no",
+        "fondos": "declarados"
+      },
+      "question": "Casa en provincia, pago en efectivo.",
+      "expect": [
+        "ar.sellos.pba_2026",
+        "ar.escribano.origen_fondos",
+        "ar.escribano.reporte_efectivo"
+      ],
+      "reject": [
+        "ar.sellos.caba_2026"
+      ]
+    },
+    {
+      "id": "colchon",
+      "profile": {
+        "jurisdiccion": "otra",
+        "monto": "hasta_700_smvm",
+        "pago": "efectivo",
+        "fondos": "no_declarados"
+      },
+      "question": "Quiero comprar con dólares que no declaré.",
+      "expect": [
+        "ar.inocencia.ley_27826",
+        "ar.escribano.reporte_efectivo"
+      ],
+      "reject": [
+        "ar.sellos.caba_2026",
+        "ar.sellos.pba_2026"
+      ]
+    }
+  ],
+  "offer": {
+    "calendar": null,
+    "consult_usd_cents": null
+  },
+  "refers_to": [
+    "ar-contador-exterior"
+  ]
+}
