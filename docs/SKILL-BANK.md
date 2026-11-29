@@ -32,7 +32,7 @@ cargo build -q -p hire-tree-skills --bin skillbank
 target/debug/skillbank mcp skills/packs
 ```
 
-Tools: `list_skills`, `intake`, `brief`, `check_answer`, `book_consult`
+Tools: `list_skills`, `intake`, `brief`, `check_answer`, `check_job`, `book_consult`
 (booking prints `not built yet` until the author connects a calendar).
 
 ## What a pack holds
@@ -72,6 +72,27 @@ without a licence and a date.
   this person and is fresh, and quotes that rule's source word for word
   (after the same normalising as judge rubric 2's quote check). One bad
   citation fails the whole answer.
+
+## Two tracks: verified jobs and subscriptions
+
+Not every job can be judged. `job::JobSpec` says what is delivered and lists
+1 to 7 checklist items, each with the check that decides it: `tests`,
+`schema`, `citations`, `handoffs_shown`, `worked_cases` (machine checks),
+`llm_rubric` (an AI judge that must quote evidence), `human_arbiter` (a
+named expert), or `taste`.
+
+- **Verified track**: every item has a check that can decide it, at least
+  one is a machine or rubric check, and any human arbiter is named. Price
+  is fixed up front and paid on pass; a fail pays nothing and goes on the
+  record; an unclear result or a missing one goes to dispute.
+- **Subscription track**: anything with a `taste` item, no checklist, or
+  only a person to decide. Sold as monthly access to an author's skill,
+  never paid per answer.
+
+The first verified job type is `job::skill_answer_job`: an answer from a
+pack, decided by three machine checks (every citation found in its rule's
+source, every hand-off that applies shown, the pack passes its worked
+cases). The MCP tool `check_job` runs it.
 
 ## Who earns what
 

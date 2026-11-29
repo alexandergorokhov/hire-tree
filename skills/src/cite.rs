@@ -19,6 +19,9 @@ pub struct Cited {
 pub struct Answer {
     pub text: String,
     pub citations: Vec<Cited>,
+    /// Ids of the pack's hand-offs the answer shows to the person.
+    #[serde(default)]
+    pub handoffs: Vec<String>,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]

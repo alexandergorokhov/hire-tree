@@ -26,6 +26,10 @@ pub fn tools() -> Vec<Value> {
                     "answer": { "type": "object", "properties": { "text": { "type": "string" },
                         "citations": { "type": "array", "items": { "type": "object", "properties": { "rule": { "type": "string" }, "quote": { "type": "string" } }, "required": ["rule", "quote"] } } },
                         "required": ["text", "citations"] } }, "required": ["skill", "profile", "answer"] } }),
+        json!({ "name": "check_job", "description": "Run an answer as a verified job: the job's checklist (citations found in sources, every hand-off that applies shown, the pack passes its worked cases), each item's result, and the outcome: pass (paid), fail (not paid, on the record) or unclear (goes to dispute).",
+                "inputSchema": { "type": "object", "properties": { "skill": skill, "profile": profile,
+                    "answer": { "type": "object", "description": "text, citations [{rule, quote}], and handoffs: the hand-off ids shown to the person" } },
+                    "required": ["skill", "profile", "answer"] } }),
         json!({ "name": "book_consult", "description": "The skill author's own booking link and consult price, when they published one.",
                 "inputSchema": { "type": "object", "properties": { "skill": skill }, "required": ["skill"] } }),
     ]
@@ -60,6 +64,17 @@ pub fn call(bank: &Bank, name: &str, a: &Value, today: &str) -> Result<Value, St
             let ans: Answer =
                 serde_json::from_value(a["answer"].clone()).map_err(|e| format!("answer: {e}"))?;
             Ok(json!(check(pack()?, &profile_of(a)?, &ans, today)))
+        }
+        "check_job" => {
+            let p = pack()?;
+            let ans: Answer =
+                serde_json::from_value(a["answer"].clone()).map_err(|e| format!("answer: {e}"))?;
+            let spec = crate::job::skill_answer_job(p);
+            let results = crate::job::check_skill_answer(p, &profile_of(a)?, &ans, today);
+            Ok(
+                json!({ "track": spec.track(), "outcome": crate::job::outcome(&spec, &results), "spec": spec,
+                       "results": results.iter().map(|(id, r)| json!({ "item": id, "check": r })).collect::<Vec<_>>() }),
+            )
         }
         "book_consult" => {
             let p = pack()?;

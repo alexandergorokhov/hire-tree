@@ -4,6 +4,8 @@
 //! - [`engine`]: the cited brief, built only from loaded, fresh rules, and
 //!   the worked-case benchmark.
 //! - [`cite`]: the citation check for answers written by any model.
+//! - [`job`]: the job spec: which track a job is on (verified or
+//!   subscription), its checklist, and the skill-answer job.
 //! - [`bank`]: loading a folder of packs.
 //! - [`mcp`]: the tools as an MCP server.
 //!
@@ -12,6 +14,7 @@
 pub mod bank;
 pub mod cite;
 pub mod engine;
+pub mod job;
 pub mod mcp;
 pub mod pack;
 

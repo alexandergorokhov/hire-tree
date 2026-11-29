@@ -133,6 +133,7 @@ fn answer(c: &[(&str, &str)]) -> Answer {
                 quote: q.to_string(),
             })
             .collect(),
+        handoffs: vec![],
     }
 }
 
@@ -231,5 +232,5 @@ fn mcp_lists_briefs_and_refuses_booking_without_a_calendar() {
         TODAY,
     )
     .unwrap();
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 5);
+    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 6);
 }
