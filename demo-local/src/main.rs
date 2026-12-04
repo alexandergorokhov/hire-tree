@@ -8,7 +8,7 @@
 //! files (the same code the rules-checker contract runs on-chain).
 //! `hire-tree-demo spec A|B|B1` prints a part's spec text.
 
-mod story;
+use hire_tree_demo::story;
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};

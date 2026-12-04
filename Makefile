@@ -23,6 +23,10 @@ help: ## List targets (reviewers: judge, start, mcp-setup first)
 demo-local: ## ANYONE: the one-minute demo (any OS, no NEAR node): one job, a tree of 3 parts, every part checked by fixed rules; opens http://127.0.0.1:8090
 	cargo run --release -p hire-tree-demo
 
+.PHONY: pages-demo
+pages-demo: ## The hosted demo as a static site in out/pages-demo (the real rules as wasm in the browser)
+	scripts/pages-demo.sh
+
 .PHONY: judge
 judge: ## REVIEWERS: every offline check (tests, signatures, attestation, README numbers), one PASS/FAIL line each, ends "ALL PASS (n checks)" (~3 min warm)
 	@scripts/judge.sh
