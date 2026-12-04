@@ -1,0 +1,18 @@
+[package]
+name = "rules-checker"
+description = "Hire Tree rule-based checker: pass or fail by fixed rules (format, coverage, values, control total, hidden canary rows) anyone can re-run. No AI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+near-sdk.workspace = true
+hire-tree-core = { path = "../../core" }
+hex.workspace = true
+
+[dev-dependencies]
+near-sdk = { workspace = true, features = ["unit-testing"] }

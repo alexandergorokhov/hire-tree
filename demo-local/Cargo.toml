@@ -1,0 +1,16 @@
+[package]
+name = "hire-tree-demo"
+description = "Hire Tree local demo: one job (12 invoices to a CSV), split into a tree, every part checked by fixed rules. No NEAR node, no keys, runs on Windows, macOS and Linux."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "hire-tree-demo"
+path = "src/main.rs"
+
+[dependencies]
+hire-tree-core = { path = "../core" }
+serde_json.workspace = true
+hex.workspace = true

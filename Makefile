@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 PROP_CASES ?= 10000
 OUT := out
-CONTRACTS := job factory pool mock-usdc mock-outlayer
+CONTRACTS := job factory pool mock-usdc mock-outlayer rules-checker
 export CARGO_INCREMENTAL := 0
 
 define not_built
@@ -18,6 +18,10 @@ endef
 help: ## List targets (reviewers: judge, start, mcp-setup first)
 	@echo "Start here: make judge (every offline check, ALL PASS line), make start (local node demo + pages), make mcp-setup (agents over MCP)"
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
+
+.PHONY: demo-local
+demo-local: ## ANYONE: the one-minute demo (any OS, no NEAR node): one job, a tree of 3 parts, every part checked by fixed rules; opens http://127.0.0.1:8090
+	cargo run --release -p hire-tree-demo
 
 .PHONY: judge
 judge: ## REVIEWERS: every offline check (tests, signatures, attestation, README numbers), one PASS/FAIL line each, ends "ALL PASS (n checks)" (~3 min warm)
@@ -70,8 +74,8 @@ build: ## Build the contract wasm into out/ with SHA256SUMS (non-reproducible fo
 	  done; \
 	else \
 	  echo "cargo-near not installed: plain cargo wasm build (no ABI, no wasm-opt)" >&2; \
-	  RUSTFLAGS='--cfg near' cargo build --offline --locked --release --target wasm32-unknown-unknown -p hire-tree-job -p hire-tree-factory -p hire-tree-pool -p mock-usdc -p mock-outlayer; \
-	  for w in hire_tree_job hire_tree_factory hire_tree_pool mock_usdc mock_outlayer; do cp $${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/$$w.wasm $(OUT)/; done; \
+	  RUSTFLAGS='--cfg near' cargo build --offline --locked --release --target wasm32-unknown-unknown -p hire-tree-job -p hire-tree-factory -p hire-tree-pool -p mock-usdc -p mock-outlayer -p rules-checker; \
+	  for w in hire_tree_job hire_tree_factory hire_tree_pool mock_usdc mock_outlayer rules_checker; do cp $${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/$$w.wasm $(OUT)/; done; \
 	  if command -v wasm-opt >/dev/null; then for w in $(OUT)/*.wasm; do \
 	    wasm-opt -Oz --strip-debug --strip-producers --enable-bulk-memory --enable-sign-ext --enable-mutable-globals \
 	      --enable-nontrapping-float-to-int $$w -o $$w; done; \

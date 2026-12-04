@@ -342,3 +342,16 @@ for the bid calls.
   borderline worker (score 5) loses the job; the signed check decides, not
   the buyer. A rich junk operator can still stake 10x and win once per
   fresh account; each loss costs it 0.5 NEAR.
+
+## Rule-based check (`rules-checker`, `core/src/rules.rs`)
+
+- **Guessable spot-check rows.** A canary is `sha256("HTR1-canary:" + row)`.
+  If a row has few possible answers (a small amount, a known date and
+  vendor), a worker could try them all against the hashes in the spec and
+  learn which rows are checked. Use canaries on rows with enough unknown
+  values, and more than one. A salted, revealed-later canary is not built yet.
+- **Rules check form and spot-checks, not every row.** A worker that is right
+  on the canary rows and wrong elsewhere, while still hitting the control
+  total, passes. More canaries make that less likely; the buyer picks the trade-off.
+- **The spec is public.** The control total and ids are readable on-chain;
+  the rules assume a worker knows them.

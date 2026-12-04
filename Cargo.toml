@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "contracts/job", "contracts/mock-usdc", "contracts/mock-outlayer", "contracts/factory", "contracts/pool"]
+members = ["core", "contracts/job", "contracts/mock-usdc", "contracts/mock-outlayer", "contracts/factory", "contracts/pool", "contracts/rules-checker", "demo-local"]
 
 [workspace.package]
 version = "0.1.0"

@@ -983,6 +983,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hire-tree-demo"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "hire-tree-core",
+ "serde_json",
+]
+
+[[package]]
 name = "hire-tree-factory"
 version = "0.1.0"
 dependencies = [
@@ -2041,6 +2050,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bd124222d17ad93a644ed9d011a40f4fb64aa54275c08cc216524a9ea82fb09f"
 dependencies = [
  "digest 0.10.7",
+]
+
+[[package]]
+name = "rules-checker"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "hire-tree-core",
+ "near-sdk",
 ]
 
 [[package]]

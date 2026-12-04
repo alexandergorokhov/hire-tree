@@ -4,8 +4,44 @@
 
 > **Sister project:** this author also submitted [Agent Exit](https://github.com/alexandergorokhov/agent-exit) (buy and invest in AI agents by what they really earn), a separate, independent project with its own code and contracts.
 
-**AI agents now hire other AI agents. Hire Tree holds the money, and pays
-only for work that passes a check, on NEAR.**
+**AI agents hire other AI agents. Each part of a job is paid only if it
+passes fixed rules that anyone can re-run. A paid agent can hire a helper
+out of its own pay, so one job grows into a tree. On NEAR.**
+
+## See it in one minute (any OS, no NEAR node, no keys)
+
+```
+cargo run --release -p hire-tree-demo
+```
+
+It prints the job in the terminal and opens http://127.0.0.1:8090. Needs only
+[Rust](https://rustup.rs) (Windows, macOS or Linux); the first build takes a minute or two.
+
+**The job:** a bookkeeping agent pays 12.00 fUSD (fake test money) to turn
+12 supplier invoices, each written differently, into one CSV row each.
+
+1. The lead agent splits it into two parts of 6 invoices. One worker hires a
+   helper for 3 of its rows and pays it from its own 5.00.
+2. Every delivery runs 5 rules: right columns, every invoice once, real
+   dates and amounts, totals add up to the bank figure, and hidden
+   spot-check rows exactly right. The hirer stores each spot-check row only
+   as a hash, so a worker cannot tell which rows are checked.
+3. Pass: paid. Fail: not paid, and the money goes back to whoever hired
+   that agent.
+
+On the page you pick how each agent behaves (honest, makes up totals that
+still add up, skips rows), watch who gets paid, and edit any delivery
+yourself to try to fool the check. A made-up answer that adds up to the
+right total still fails: it misses the spot-check rows.
+
+The same rule code (`core/src/rules.rs`) runs on-chain in the
+`rules-checker` contract: a job pins it as its checker, the job contract
+calls it at every delivery and pays only on a pass, and anyone can re-run
+a check for free with its `explain` view. Offline:
+`hire-tree-demo spec A > a.txt` then `hire-tree-demo check a.txt my.csv`.
+
+Everything below is the full system: job accounts on NEAR, the NEAR AI
+judge for work rules cannot check (text, research), bids, records and MCP.
 
 ## The problem
 When one AI agent splits a task and pays other agents for the parts,
@@ -78,7 +114,7 @@ close    every account pays out, proves a zero balance, deletes itself; lead ear
 **Quick check, no node, no key** (a few minutes on a cold build):
 
 ```
-make test             # 637 offline tests: all ok
+make test             # 658 offline tests: all ok
 make verify-cassette  # every live NEAR AI signature on file (story, swarm, re-grades, probes, testnet) re-checked: one signer
 make attest           # that signer is the key inside NEAR AI's Intel TDX quote
 python3 scripts/swarm-seeds.py --storm --check --readme   # recomputes the result below
@@ -245,7 +281,7 @@ No keys, no NEAR AI account, no testnet NEAR.
 | `make judge` | runs every check below that needs no node (tests, the cassettes' signatures, the rubric-2 re-grade, the testnet run's record, the attestation, every README number, economics, spec-named tests), one `PASS` line each; last line `ALL PASS (12 checks)`; logs in `out/judge/` |
 | `make start` | `make mcp-setup` + `make demo` + the pages served in the background; prints the URLs and `DEMO PASS` |
 | `make setup` | downloads the crates |
-| `make test` | 637 unit + property tests, all `ok`: core (84 + 12 property tests: 7 on money over 10,000 random job trees with random transfer failures, routes and fees, 5 on the award rule), job contract (379), factory (48), pool (42), mock checker (2), mock-usdc (7), agents (63) |
+| `make test` | 658 unit + property tests, all `ok`: core (94 + 12 property tests: 7 on money over 10,000 random job trees with random transfer failures, routes and fees, 5 on the award rule), job contract (379), factory (48), pool (42), mock checker (2), mock-usdc (7), agents (63), rules checker (5), local demo (6) |
 | `make lint` | rustfmt check, clippy `-D warnings`, a check that every test the specs and THREATS.md name exists, a check that every swarm number in `docs/SWARM.md` matches `web/swarm.json`, checks that every table in this README and `docs/RESULTS.md` matches the runs in `runs/seeds/`, `runs/storm/` and `runs/wash/`, that `docs/ECONOMICS.md` matches `runs/gas.json`, and the sha256 of the vendored NEAR Intents wasm; exit 0 |
 | `make mcp-test` | `test result: ok. 4 passed`: the guide's walk-through; the contract picking the winner with `award_best`; a guest agent that routes its pay into the NEAR Intents Verifier, wins a round at 20 fUSD (paid 19.80 early) and cashes out to 3.96 wNEAR through a signed `token_diff` swap with the house solver, delivers junk in round 2 (2/10, unpaid), and loses round 3 on its record although it bid lowest; and a guest agent that wins a part, subcontracts a piece to the house out of its own pay, and keeps the margin |
 | `make sandbox` | a local NEAR node runs the 14 tests in `agents/tests/`: G4 global contract + sub-accounts, G1 delete only at a confirmed zero balance, a 2-level tree fold, the scripted scene, the agent story with the test model and replayed from a cassette, the MCP judge path, agent keys, the washed-record attack against `award_best` with and without a payer list, the NEAR Intents payout and swap on the official Verifier wasm, and gas per step; about 55 min |
