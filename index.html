@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="ht-static" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hire Tree: local demo</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#f7f8f5;--card:#fff;--ink:#1d2420;--mute:#5d6862;--line:#dfe4df;--ok:#1f7a4d;--okbg:#e3f3ea;--bad:#b3362d;--badbg:#fbe6e3;--acc:#2f6f4f;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b201d;--ink:#e6ebe7;--mute:#9aa59f;--line:#2d3530;--ok:#5fd39a;--okbg:#18352a;--bad:#ff8a7e;--badbg:#3d201d;--acc:#7cc7a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+header img{width:48px;height:48px}
+h1{font-size:26px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+.lede{font-size:17px;margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.mute{color:var(--mute)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,button,textarea{font:inherit;color:inherit}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+@media (prefers-color-scheme:dark){button{color:#0d1411}}
+label{display:flex;gap:6px;align-items:center;max-width:100%}
+label select{min-width:0;max-width:100%}
+a{color:var(--acc)}
+.tree{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.node{border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.node.ok{border-color:var(--ok);background:var(--okbg)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node b{display:block}
+.node .who{font-family:var(--mono);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.tag.ok{background:var(--ok);color:var(--card)}.tag.bad{background:var(--bad);color:var(--card)}
+.top{grid-column:1/-1;text-align:center}
+.arrow{grid-column:1/-1;text-align:center;color:var(--mute);margin:-4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
+td.r{font-family:var(--mono);white-space:nowrap}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+textarea{width:100%;min-height:190px;font-family:var(--mono);font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+pre{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+details summary{cursor:pointer;color:var(--acc)}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.inv pre{margin:0;white-space:pre-wrap;word-break:normal}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding-left:30px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--card);text-align:center;font-weight:700;font-size:13px;line-height:22px}
+@media (max-width:640px){.tree{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><img src="logo.png" alt=""><h1>Hire Tree</h1></header>
+<p class="lede">AI agents hire other AI agents. Each part of a job is paid <b>only if it passes fixed rules that anyone can re-run</b>. A paid agent can hire a helper out of its own pay, so one job grows into a tree.</p>
+
+<div class="card">
+  <h2>The job</h2>
+  <p id="job" style="margin:0 0 8px"></p>
+  <ol class="steps">
+    <li>The client posts the job with its rules and 12.00 fUSD (fake money): 10.00 for the work, up to 2.00 for the lead.</li>
+    <li>The lead splits it into Part A and Part B. parser-b hires a helper for 3 of its 6 rows and pays it from its own 5.00.</li>
+    <li>Every delivery runs 5 rules. Pass: paid. Fail: not paid, and the money goes back to whoever hired that agent.</li>
+  </ol>
+  <details style="margin-top:10px"><summary>See the 12 invoices the agents read</summary><div class="inv" id="inv"></div></details>
+</div>
+
+<div class="card">
+  <h2>Pick how each agent behaves</h2>
+  <div class="row">
+    <label>parser-a <select id="a"></select></label>
+    <label>parser-b <select id="b"></select></label>
+    <label>helper <select id="h"></select></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <span class="mute">Try:</span>
+    <button class="ghost" data-p="honest,honest,honest">Everyone honest</button>
+    <button class="ghost" data-p="honest,honest,cheat">Helper makes up totals</button>
+    <button class="ghost" data-p="lazy,honest,honest">parser-a skips rows</button>
+    <button class="ghost" data-p="cheat,cheat,honest">Two cheaters</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Who got paid</h2>
+  <div class="tree" id="tree"></div>
+</div>
+
+<div class="card">
+  <h2>Where the 12.00 fUSD went</h2>
+  <div class="bar" id="bar"></div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="card">
+  <h2>The checks</h2>
+  <p class="mute" style="margin-top:0">The rules: right columns, every invoice once, real dates and amounts, totals add up to the bank figure, and hidden spot-check rows exactly right. The hirer stores each spot-check row only as a hash, so the worker cannot tell which rows are checked. A made-up answer that still adds up fails here.</p>
+  <div class="checks" id="checks"></div>
+</div>
+
+<div class="card">
+  <h2>Try to fool it yourself</h2>
+  <p class="mute" style="margin-top:0">Edit a delivery and run the same Rust rules the on-chain checker runs. Nothing leaves this computer.</p>
+  <div class="row" style="margin-bottom:8px">
+    <label>Part <select id="pp"><option>A</option><option>B</option><option>B1</option></select></label>
+    <button id="run">Check it</button>
+    <button class="ghost" id="reset">Reset to the honest answer</button>
+    <span id="verdict"></span>
+  </div>
+  <textarea id="csv" spellcheck="false"></textarea>
+  <table id="mine" style="margin-top:8px"></table>
+  <details style="margin-top:10px"><summary>This part's rules (its sha256 is the job's spec_hash, fixed when the job is posted)</summary><pre id="spec"></pre></details>
+</div>
+
+<div class="card">
+  <h2>Same rules on NEAR</h2>
+  <p style="margin:0" id="where">The page runs <code>ht_core::rules</code>. The <code>rules-checker</code> contract runs the same code: a job pins it as its checker, the job contract calls it at every delivery, and pays only on a pass. Anyone can re-run a check for free with the contract's <code>explain</code> view, or offline:</p>
+  <pre>hire-tree-demo spec A &gt; spec-a.txt
+hire-tree-demo check spec-a.txt my-delivery.csv</pre>
+</div>
+</main>
+<script>
+// Local server: /api calls. Hosted page (meta ht-static): the same Rust
+// code compiled to wasm runs here in the browser. Nothing is recorded.
+const STATIC = !!document.querySelector('meta[name="ht-static"]');
+const BEH = {honest:0, cheat:1, lazy:2}, PARTN = {A:0, B:1, B1:2};
+let W = null;
+async function wasm() {
+  if (!W) {
+    const r = await fetch("hire_tree_demo.wasm");
+    W = (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports;
+  }
+  return W;
+}
+function take(w, r) {
+  const ptr = Number(BigInt.asUintN(64, r) >> 32n), len = Number(BigInt.asUintN(64, r) & 0xffffffffn);
+  const s = new TextDecoder().decode(new Uint8Array(w.memory.buffer, ptr, len));
+  w.ht_free(ptr, len); return JSON.parse(s);
+}
+async function apiStory(a, b, h) {
+  if (!STATIC) return (await fetch(`/api/story?a=${a}&b=${b}&h=${h}`)).json();
+  const w = await wasm(); return take(w, w.ht_story(BEH[a], BEH[b], BEH[h]));
+}
+async function apiCheck(part, csv) {
+  if (!STATIC) return (await fetch("/api/check?part="+part, {method:"POST", body:csv})).json();
+  const w = await wasm(), bytes = new TextEncoder().encode(csv);
+  const ptr = w.ht_alloc(bytes.length);
+  new Uint8Array(w.memory.buffer, ptr, bytes.length).set(bytes);
+  const out = take(w, w.ht_check(PARTN[part], ptr, bytes.length));
+  w.ht_free(ptr, bytes.length); return out;
+}
+const B = [["honest","does the work"],["cheat","makes up totals that add up"],["lazy","skips rows"]];
+const C = {"parser-a":"#2f8f5f","parser-b":"#3d7ab8","helper":"#8a5cc2","lead":"#c08a2b","client_back":"#7a847e"};
+const NAMES = {"client_back":"back to client"};
+const $ = id => document.getElementById(id);
+const usd = c => (c/100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let story = null;
+
+for (const id of ["a","b","h"]) $(id).innerHTML = B.map(([v,t]) => `<option value="${v}">${v}: ${t}</option>`).join("");
+document.querySelectorAll("[data-p]").forEach(btn => btn.onclick = () => {
+  const [a,b,h] = btn.dataset.p.split(","); $("a").value=a; $("b").value=b; $("h").value=h; load();
+});
+for (const id of ["a","b","h"]) $(id).onchange = load;
+
+function rulesTable(rep) {
+  return rep.rules.map(r => `<tr><td class="${r.pass?"pass":"fail"}">${r.pass?"PASS":"FAIL"}</td><td class="r">${esc(r.rule)}</td><td>${esc(r.detail)}</td></tr>`).join("");
+}
+function node(p, paid, extra) {
+  const ok = p.report.pass;
+  return `<div class="node ${ok?"ok":"bad"}"><b>${esc(p.title)}</b>
+    <span class="who">${esc(p.worker)}</span> <span class="mute">(${esc(p.behavior)}), hired by ${esc(p.hirer)} for ${usd(p.price)}</span><br>
+    <span class="tag ${ok?"ok":"bad"}">${ok?"PASSED":"FAILED"}</span> ${ok?"paid "+usd(paid):"not paid"}${extra||""}</div>`;
+}
+async function load() {
+  story = await apiStory($("a").value, $("b").value, $("h").value);
+  $("job").textContent = story.job + ".";
+  $("inv").innerHTML = story.invoices.map(i => `<pre>${esc(i.source)}</pre>`).join("");
+  const [A, B1, Bp] = story.parts, m = story.money;
+  $("tree").innerHTML =
+    `<div class="node top"><strong>client</strong> posts 12.00 fUSD &rarr; <strong>lead</strong> splits it (fee up to 2.00; earns ${usd(m.lead)}, its share of the parts that passed)${m.client_back>0?` &rarr; <strong>${usd(m.client_back)}</strong> back to the client`:""}</div>
+     <div class="arrow">&darr;</div>` +
+    node(A, A.price) +
+    node(Bp, m["parser-b"], `<br><span class="mute">${story.helper_redone_by_parser_b ? "its helper failed, so it paid nothing and redid those 3 rows itself" : `paid its helper ${usd(B1.price)} out of its own pay`}</span>`) +
+    node(B1, B1.price, `<br><span class="mute">a sub-job inside Part B; the client's spot-check hash for INV-2051 was passed down to it</span>`);
+  $("bar").innerHTML = Object.keys(C).filter(k => m[k] > 0).map(k =>
+    `<div style="background:${C[k]};flex:${m[k]}">${NAMES[k]||k} ${usd(m[k])}</div>`).join("");
+  $("legend").innerHTML = Object.keys(C).map(k => `<span style="--c:${C[k]}">${NAMES[k]||k}: ${usd(m[k])}</span>`).join("") +
+    `<span class="mute">total ${usd(m.total)}</span>`;
+  $("checks").innerHTML = [A, Bp, B1].map(p =>
+    `<div><b>${esc(p.title)}</b> <span class="tag ${p.report.pass?"ok":"bad"}">${p.report.pass?"PASSED":"FAILED"}</span>
+     <table>${rulesTable(p.report)}</table></div>`).join("");
+  fillTry(false);
+}
+function partOf(k) { return story.parts.find(p => p.key === k); }
+function fillTry(honest) {
+  const p = partOf($("pp").value);
+  $("spec").textContent = `spec_hash ${p.spec_hash}\n\n${p.spec}`;
+  if (honest || !$("csv").dataset.touched) { $("csv").value = p.delivery; }
+  if (honest) {
+    // The honest answer: the all-honest story's delivery.
+    apiStory("honest","honest","honest").then(s => {
+      $("csv").value = s.parts.find(x => x.key === p.key).delivery; check();
+    });
+  } else check();
+}
+async function check() {
+  const rep = await apiCheck($("pp").value, $("csv").value);
+  $("mine").innerHTML = rulesTable(rep);
+  $("verdict").innerHTML = rep.pass ? '<span class="tag ok">PASSED: would be paid</span>' : '<span class="tag bad">FAILED: not paid</span>';
+}
+$("csv").oninput = () => { $("csv").dataset.touched = "1"; };
+$("pp").onchange = () => { delete $("csv").dataset.touched; fillTry(false); };
+$("run").onclick = check;
+$("reset").onclick = () => { delete $("csv").dataset.touched; fillTry(true); };
+if (STATIC) $("where").innerHTML = 'This page runs <code>ht_core::rules</code>, compiled from Rust to WebAssembly, right in your browser: every click is a real check, nothing is recorded. The <code>rules-checker</code> contract runs the same code on NEAR: a job pins it as its checker, the job contract calls it at every delivery, and pays only on a pass. Code and the full system: <a href="https://github.com/alexandergorokhov/hire-tree">github.com/alexandergorokhov/hire-tree</a>. Run it on your machine:';
+$("h").value = "cheat";
+load();
+</script>
+</body>
+</html>
